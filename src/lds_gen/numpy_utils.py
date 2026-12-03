@@ -16,6 +16,10 @@ def generate_vdcorput_vectorized(count: int, base: int) -> List[float]:
     :param base: The base for the van der Corput sequence.
     :type base: int
     :return: List of count floating-point values in the sequence.
+
+    Examples:
+        >>> generate_vdcorput_vectorized(3, 2)
+        [0.5, 0.25, 0.75]
     """
     indices = np.arange(1, count + 1, dtype=np.float64)
     result = np.zeros(count, dtype=np.float64)
@@ -38,6 +42,10 @@ def generate_halton_vectorized(count: int, bases: List[int]) -> List[List[float]
     :param bases: List of bases, one for each dimension.
     :type bases: List[int]
     :return: List of count N-dimensional points in the Halton sequence.
+
+    Examples:
+        >>> generate_halton_vectorized(2, [2, 3])
+        [[0.5, 0.3333333333333333], [0.25, 0.6666666666666666]]
     """
     ndim = len(bases)
     result = np.zeros((count, ndim), dtype=np.float64)
@@ -64,6 +72,12 @@ def compute_discrepancy(points: List[List[float]]) -> float:
     :param points: List of N-dimensional points to evaluate.
     :type points: List[List[float]]
     :return: The star-discrepancy value.
+
+    Examples:
+        >>> round(float(compute_discrepancy([[0.5]])), 6)
+        0.5
+        >>> compute_discrepancy([])
+        0.0
     """
     n = len(points)
     if n == 0:
@@ -89,6 +103,10 @@ def batch_to_numpy(points: List[List[float]]) -> np.ndarray:
     :param points: List of N-dimensional points.
     :type points: List[List[float]]
     :return: NumPy array of shape (n_points, n_dimensions).
+
+    Examples:
+        >>> batch_to_numpy([[1, 2], [3, 4]]).shape
+        (2, 2)
     """
     return np.array(points)
 

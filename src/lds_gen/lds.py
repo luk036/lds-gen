@@ -120,15 +120,32 @@ class GeneratorBase(Generic[T]):
         :param n: The sequence index.
         :return: The value at index ``n``.
         :raises NotImplementedError: If the concrete generator does not provide it.
+
+        Examples:
+            >>> GeneratorBase().value_at(0)
+            Traceback (most recent call last):
+                ...
+            NotImplementedError
         """
         raise NotImplementedError
 
     def __iter__(self) -> "GeneratorBase[T]":
-        """Return the iterator (self)."""
+        """Return the iterator (self).
+
+        Examples:
+            >>> g = VdCorput(2)
+            >>> iter(g) is g
+            True
+        """
         return self
 
     def __next__(self) -> T:
-        """Return the next value in the sequence."""
+        """Return the next value in the sequence.
+
+        Examples:
+            >>> next(VdCorput(2))
+            0.5
+        """
         return self.pop()
 
     def pop_batch(self, n: int) -> List[T]:
@@ -138,6 +155,14 @@ class GeneratorBase(Generic[T]):
         :type n: int
         :return: List of n values.
         :raises ValueError: If n is not positive.
+
+        Examples:
+            >>> VdCorput(2).pop_batch(3)
+            [0.5, 0.25, 0.75]
+            >>> VdCorput(2).pop_batch(0)
+            Traceback (most recent call last):
+                ...
+            ValueError: n must be positive, got 0
         """
         if n <= 0:
             raise ValueError(f"n must be positive, got {n}")
@@ -150,6 +175,14 @@ class GeneratorBase(Generic[T]):
         :type n: int
         :raises ValueError: If n is not positive.
         :yields: Values one at a time.
+
+        Examples:
+            >>> list(VdCorput(2).iter_batch(2))
+            [0.5, 0.25]
+            >>> list(VdCorput(2).iter_batch(-1))
+            Traceback (most recent call last):
+                ...
+            ValueError: n must be positive, got -1
         """
         if n <= 0:
             raise ValueError(f"n must be positive, got {n}")
@@ -508,7 +541,14 @@ class HaltonN(GeneratorBase[List[float]]):
 
 @cache
 def _prime_table(n: int = 1000) -> List[int]:
-    """Generate the first ``n`` primes using the Sieve of Eratosthenes."""
+    """Generate the first ``n`` primes using the Sieve of Eratosthenes.
+
+    Examples:
+        >>> _prime_table(5)
+        [2, 3, 5, 7, 11]
+        >>> _prime_table(0)
+        []
+    """
     if n < 1:
         return []
     # Upper bound approximation: p_n < n * (log n + log log n) for n >= 6

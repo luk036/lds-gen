@@ -56,6 +56,22 @@ def simple_interp(x: float, xp: List[float], yp: List[float]) -> float:
     :param yp: 1-D sequence of y-coordinates, same length as *xp*.
     :returns: Interpolated value (clamped to endpoints).
     :raises ValueError: If *xp* and *yp* differ in length or are empty.
+
+    Examples:
+        >>> simple_interp(0.5, [0.0, 1.0], [0.0, 10.0])
+        5.0
+        >>> simple_interp(-1.0, [0.0, 1.0], [0.0, 10.0])
+        0.0
+        >>> simple_interp(2.0, [0.0, 1.0], [0.0, 10.0])
+        10.0
+        >>> simple_interp(0.5, [0.0], [])
+        Traceback (most recent call last):
+            ...
+        ValueError: xp and yp must have the same length, got 1 and 0
+        >>> simple_interp(0.5, [], [])
+        Traceback (most recent call last):
+            ...
+        ValueError: xp and yp must be non-empty
     """
     if len(xp) != len(yp):
         raise ValueError(
@@ -89,6 +105,14 @@ def get_tp(ndim: int) -> List[float]:
 
     :param ndim: The dimension :math:`n`.
     :returns: ``TABLE_SIZE`` interpolated values of :math:`T_n`.
+
+    Examples:
+        >>> len(get_tp(0)), len(get_tp(1))
+        (300, 300)
+        >>> get_tp(2)[0]
+        0.0
+        >>> round(get_tp(3)[0], 6)
+        -0.666667
     """
     if ndim == 0:
         return _get_x()
@@ -120,24 +144,44 @@ def get_tp(ndim: int) -> List[float]:
 
 @cache
 def _get_x_np() -> np.ndarray:
-    """Cached NumPy view of the interpolation grid :func:`_get_x`."""
+    """Cached NumPy view of the interpolation grid :func:`_get_x`.
+
+    Examples:
+        >>> _get_x_np().shape
+        (300,)
+    """
     return np.asarray(_get_x(), dtype=np.float64)
 
 
 @cache
 def _get_f2_np() -> np.ndarray:
-    """Cached NumPy view of the marginal CDF table :func:`_get_f2`."""
+    """Cached NumPy view of the marginal CDF table :func:`_get_f2`.
+
+    Examples:
+        >>> _get_f2_np().shape
+        (300,)
+    """
     return np.asarray(_get_f2(), dtype=np.float64)
 
 
 @cache
 def _get_tp_np(ndim: int) -> np.ndarray:
-    """Cached NumPy view of the marginal CDF table :func:`get_tp`."""
+    """Cached NumPy view of the marginal CDF table :func:`get_tp`.
+
+    Examples:
+        >>> _get_tp_np(3).shape
+        (300,)
+    """
     return np.asarray(get_tp(ndim), dtype=np.float64)
 
 
 def _vdc_batch(indices: np.ndarray, base: int) -> np.ndarray:
-    """Radical-inverse (van der Corput) values for a batch of indices."""
+    """Radical-inverse (van der Corput) values for a batch of indices.
+
+    Examples:
+        >>> _vdc_batch(np.array([1, 2, 3]), 2).tolist()
+        [0.5, 0.25, 0.75]
+    """
     idx = np.asarray(indices, dtype=np.float64)
     result = np.zeros(idx.shape[0], dtype=np.float64)
     denom = 1.0
@@ -149,7 +193,12 @@ def _vdc_batch(indices: np.ndarray, base: int) -> np.ndarray:
 
 
 def _sphere_batch_indices(base: List[int], indices: np.ndarray) -> np.ndarray:
-    """Vectorized :meth:`Sphere.value_at` over a batch of indices."""
+    """Vectorized :meth:`Sphere.value_at` over a batch of indices.
+
+    Examples:
+        >>> _sphere_batch_indices([2, 3], np.array([1])).shape
+        (1, 3)
+    """
     cosphi = 2.0 * _vdc_batch(indices, base[0]) - 1.0
     sinphi = np.sqrt(np.maximum(0.0, 1.0 - cosphi * cosphi))
     theta = 2.0 * PI * _vdc_batch(indices, base[1])
@@ -157,7 +206,14 @@ def _sphere_batch_indices(base: List[int], indices: np.ndarray) -> np.ndarray:
 
 
 def _spheren_batch_indices(base: List[int], indices: np.ndarray) -> np.ndarray:
-    """Vectorized :meth:`SphereN.value_at` over a batch of indices."""
+    """Vectorized :meth:`SphereN.value_at` over a batch of indices.
+
+    Examples:
+        >>> _spheren_batch_indices([2, 3, 5], np.array([1])).shape
+        (1, 4)
+        >>> _spheren_batch_indices([2, 3, 5, 7], np.array([1])).shape
+        (1, 5)
+    """
     ndim = len(base) - 1
     vdc = _vdc_batch(indices, base[0])
     if ndim == 2:
@@ -225,6 +281,15 @@ class Sphere3(GeneratorBase[List[float]], SphereGen):
         :param n: Number of points to generate.
         :return: List of ``n`` points on the 3-sphere.
         :raises ValueError: If ``n`` is not positive.
+
+        Examples:
+            >>> Spher3 = Sphere3([2, 3, 5])
+            >>> len(Spher3.pop_batch(2))
+            2
+            >>> Spher3.pop_batch(0)
+            Traceback (most recent call last):
+                ...
+            ValueError: n must be positive, got 0
         """
         if n <= 0:
             raise ValueError(f"n must be positive, got {n}")
@@ -299,6 +364,15 @@ class SphereN(GeneratorBase[List[float]], SphereGen):
         :param n: Number of points to generate.
         :return: List of ``n`` points on the n-sphere.
         :raises ValueError: If ``n`` is not positive.
+
+        Examples:
+            >>> sgen = SphereN([2, 3, 5, 7])
+            >>> len(sgen.pop_batch(2))
+            2
+            >>> sgen.pop_batch(0)
+            Traceback (most recent call last):
+                ...
+            ValueError: n must be positive, got 0
         """
         if n <= 0:
             raise ValueError(f"n must be positive, got {n}")
