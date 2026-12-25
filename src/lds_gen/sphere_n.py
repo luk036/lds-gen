@@ -3,7 +3,7 @@
 import bisect
 import math
 from functools import cache
-from typing import Final, List, Protocol, Union
+from typing import Final, List, Union
 
 import numpy as np
 
@@ -227,28 +227,15 @@ def _spheren_batch_indices(base: List[int], indices: np.ndarray) -> np.ndarray:
     return np.column_stack([np.sin(x_val)[:, None] * child, np.cos(x_val)])
 
 
-class SphereGen(Protocol):
-    """Protocol defining the interface for sphere sequence generators.
+class SphereGen(GeneratorBase[List[float]]):
+    """Abstract base class for sphere sequence generators.
 
-    This protocol specifies the required methods that any sphere generator
-    implementation must provide: pop() to get the next point and reseed()
-    to reset the sequence to a specific starting position.
+    Unifies sphere generators under the shared :class:`GeneratorBase`
+    interface, providing ``pop``, ``reseed`` and batch helpers.
     """
 
-    def pop(self) -> List[float]:  # type: ignore
-        """Generate the next point on the sphere.
 
-        :return: List of floats representing a point on the sphere.
-        """
-
-    def reseed(self, seed: int) -> None:
-        """Reset the sequence to a specific starting position.
-
-        :param seed: The starting position for the sequence.
-        """
-
-
-class Sphere3(GeneratorBase[List[float]], SphereGen):
+class Sphere3(SphereGen):
     """3-Sphere sequence generator
 
     Examples:
@@ -325,7 +312,7 @@ class Sphere3(GeneratorBase[List[float]], SphereGen):
         return [sinxi * s for s in self.sphere2.value_at(n)] + [cosxi]
 
 
-class SphereN(GeneratorBase[List[float]], SphereGen):
+class SphereN(SphereGen):
     """Sphere-N sequence generator.
 
     Examples:

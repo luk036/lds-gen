@@ -42,9 +42,12 @@ coverage of a given space or surface. This can lead to more efficient and accura
 tasks like sampling, integration, and optimization.
 """
 
+from abc import ABC
 from functools import cache
 from math import cos, pi, sin, sqrt
 from typing import Final, Generic, List, Sequence, TypeVar
+
+import numpy as np
 
 TWO_PI: Final[float] = 2.0 * pi
 """Constant representing two times pi (2π), used for mapping to full circle angles."""
@@ -85,8 +88,8 @@ def vdc(count: int, base: int = 2) -> float:
     return reslt
 
 
-class GeneratorBase(Generic[T]):
-    """Shared generator protocol.
+class GeneratorBase(Generic[T], ABC):
+    """Abstract base class for all sequence generators.
 
     Provides the stateful protocol (``pop``/``reseed``), iterator support and
     batch helpers in terms of two hooks supplied by each concrete generator:
@@ -167,6 +170,25 @@ class GeneratorBase(Generic[T]):
         if n <= 0:
             raise ValueError(f"n must be positive, got {n}")
         return [self.pop() for _ in range(n)]
+
+    def pop_batch_numpy(self, n: int) -> np.ndarray:
+        """Generate a batch of n values as a NumPy array.
+
+        :param n: Number of values to generate.
+        :type n: int
+        :return: NumPy array of n values (shape ``(n,)`` for scalar
+                 generators or ``(n, d)`` for vector-valued generators).
+        :raises ValueError: If n is not positive.
+
+        Examples:
+            >>> VdCorput(2).pop_batch_numpy(3).tolist()
+            [0.5, 0.25, 0.75]
+            >>> VdCorput(2).pop_batch_numpy(0)
+            Traceback (most recent call last):
+                ...
+            ValueError: n must be positive, got 0
+        """
+        return np.asarray(self.pop_batch(n))
 
     def iter_batch(self, n: int):
         """Generate a batch of n values lazily.
